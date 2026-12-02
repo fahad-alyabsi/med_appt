@@ -1,0 +1,35 @@
+MOCK DEMONSTRATION - NOT AN ACTUAL API RESPONSE
+
+Task 16: User Registration
+
+cURL Command:
+
+curl -X POST http://localhost:5000/api/register \
+-H "Content-Type: application/json" \
+-d '{
+  "name": "Alex Morgan",
+  "email": "alex.morgan@example.com",
+  "phone": "+1234567890",
+  "password": "DemoPassword123!",
+  "role": "Patient"
+}'
+
+Mock API Output:
+
+{
+  "success": true,
+  "message": "User registered successfully",
+  "user": {
+    "id": 1,
+    "name": "Alex Morgan",
+    "email": "alex.morgan@example.com",
+    "phone": "+1234567890",
+    "role": "Patient"
+  },
+  "token": "mock_jwt_token_123456"
+}
+
+HTTP Status: 201 Created
+
+Note: This is a simulated response for demonstration purposes.
+No actual backend API request was executed.
