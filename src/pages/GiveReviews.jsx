@@ -4,13 +4,18 @@ import { Star } from 'lucide-react';
 import { showNotification } from '../components/Notification';
 import './Profile.css';
 
-function GiveReviews() {
+function GiveReviews({ reportId, onSubmit, onClose }) {
+  const [name, setName] = useState('');
   const [rating, setRating] = useState(0);
   const [review, setReview] = useState('');
-  const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = (e) => {
     e.preventDefault();
+
+    if (!name.trim()) {
+      showNotification('Please enter your name.', 'error');
+      return;
+    }
 
     if (rating === 0) {
       showNotification('Please select a rating.', 'error');
@@ -22,13 +27,15 @@ function GiveReviews() {
       return;
     }
 
-    console.log({
+    onSubmit(reportId, {
+      name: name.trim(),
       rating,
-      review
+      review,
+      date: new Date().toISOString()
     });
 
-    setSubmitted(true);
     showNotification('Thank you for your review!');
+    onClose();
   };
 
   return (
@@ -39,13 +46,19 @@ function GiveReviews() {
           Your feedback helps us improve our healthcare services.
         </p>
 
-        {submitted && (
-          <div className="review-success">
-            Thank you! Your review has been submitted successfully.
-          </div>
-        )}
-
         <form onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label htmlFor="reviewer-name">Your Name</label>
+            <input
+              id="reviewer-name"
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Enter your name"
+              required
+            />
+          </div>
+
           <label className="profile-label">Your Rating</label>
 
           <div className="rating-stars">
@@ -53,12 +66,14 @@ function GiveReviews() {
               <button
                 key={star}
                 type="button"
-                disabled={submitted}
                 onClick={() => setRating(star)}
                 aria-label={`Rate ${star} out of 5`}
                 className={star <= rating ? 'star active' : 'star'}
               >
-                <Star size={28} fill={star <= rating ? 'currentColor' : 'none'} />
+                <Star
+                  size={28}
+                  fill={star <= rating ? 'currentColor' : 'none'}
+                />
               </button>
             ))}
           </div>
@@ -71,17 +86,12 @@ function GiveReviews() {
               onChange={(e) => setReview(e.target.value)}
               placeholder="Tell us about your experience..."
               rows="5"
-              disabled={submitted}
               required
             />
           </div>
 
-          <button
-            type="submit"
-            className="auth-submit"
-            disabled={submitted}
-          >
-            {submitted ? 'Review Submitted' : 'Submit Review'}
+          <button type="submit" className="auth-submit">
+            Submit Review
           </button>
         </form>
       </div>

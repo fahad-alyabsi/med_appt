@@ -1,14 +1,21 @@
 
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Search } from 'lucide-react';
 
 function FindDoctorSearch({ doctors, onSearch }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [specialty, setSpecialty] = useState('All');
+  const navigate = useNavigate();
 
   const handleSearch = (e) => {
     e.preventDefault();
+
     onSearch({ searchTerm, specialty });
+
+    navigate(
+      `/appointments?specialty=${encodeURIComponent(specialty)}&search=${encodeURIComponent(searchTerm)}`
+    );
   };
 
   return (
@@ -30,7 +37,9 @@ function FindDoctorSearch({ doctors, onSearch }) {
         <option value="All">All Specialties</option>
         {[...new Set(doctors.map((doctor) => doctor.specialty))].map(
           (item) => (
-            <option key={item} value={item}>{item}</option>
+            <option key={item} value={item}>
+              {item}
+            </option>
           )
         )}
       </select>

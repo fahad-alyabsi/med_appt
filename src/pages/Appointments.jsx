@@ -2,6 +2,8 @@
 import { useState } from 'react';
 import FindDoctorSearch from '../components/FindDoctorSearch';
 import DoctorCard from '../components/DoctorCard';
+import Popup from '../components/Popup';
+import GiveReviews from './GiveReviews';
 import AppointmentForm from './AppointmentForm';
 import { showNotification } from '../components/Notification';
 import './Appointments.css';
@@ -14,7 +16,8 @@ const initialDoctors = [
     experience: 12,
     date: '2026-12-10',
     time: '10:00',
-    status: 'Upcoming'
+    status: 'Upcoming',
+    reviewData: null
   },
   {
     id: 2,
@@ -23,7 +26,8 @@ const initialDoctors = [
     experience: 8,
     date: '2026-12-12',
     time: '11:30',
-    status: 'Upcoming'
+    status: 'Upcoming',
+    reviewData: null
   },
   {
     id: 3,
@@ -32,13 +36,24 @@ const initialDoctors = [
     experience: 15,
     date: '2026-12-15',
     time: '14:00',
-    status: 'Upcoming'
+    status: 'Upcoming',
+    reviewData: null
   }
 ];
 
+function getSavedAppointments() {
+  try {
+    const saved = localStorage.getItem('appointments');
+    return saved ? JSON.parse(saved) : initialDoctors;
+  } catch {
+    return initialDoctors;
+  }
+}
+
 function Appointments() {
-  const [doctors, setDoctors] = useState(initialDoctors);
-  const [filteredDoctors, setFilteredDoctors] = useState(initialDoctors);
+  const [doctors, setDoctors] = useState(getSavedAppointments);
+  const [filteredDoctors, setFilteredDoctors] = useState(getSavedAppointments);
+  const [selectedReportId, setSelectedReportId] = useState(null);
 
   const handleSearch = ({ searchTerm, specialty }) => {
     const results = doctors.filter((doctor) => {
@@ -64,27 +79,66 @@ function Appointments() {
       experience: 0,
       date: data.date,
       time: data.time,
-      status: 'Upcoming'
+      status: 'Upcoming',
+      reviewData: null
     };
 
-    setDoctors((prev) => [...prev, newAppointment]);
-    setFilteredDoctors((prev) => [...prev, newAppointment]);
+    const updatedAppointments = [...doctors, newAppointment];
+
+    setDoctors(updatedAppointments);
+    setFilteredDoctors(updatedAppointments);
+
+    localStorage.setItem(
+      'appointments',
+      JSON.stringify(updatedAppointments)
+    );
 
     showNotification('Appointment booked successfully!');
   };
 
   const handleCancel = (id) => {
-    const confirmed = window.confirm(
-      'Are you sure you want to cancel this appointment?'
+    const updatedAppointments = doctors.filter(
+      (doctor) => doctor.id !== id
     );
 
-    if (!confirmed) return;
+    setDoctors(updatedAppointments);
+    setFilteredDoctors((prev) =>
+      prev.filter((doctor) => doctor.id !== id)
+    );
 
-    setDoctors((prev) => prev.filter((doctor) => doctor.id !== id));
-    setFilteredDoctors((prev) => prev.filter((doctor) => doctor.id !== id));
+    localStorage.setItem(
+      'appointments',
+      JSON.stringify(updatedAppointments)
+    );
 
     showNotification('Appointment cancelled successfully!');
   };
+
+  const handleGiveReview = (reportId, reviewData) => {
+    const updatedAppointments = doctors.map((doctor) =>
+      doctor.id === reportId
+        ? { ...doctor, reviewData }
+        : doctor
+    );
+
+    setDoctors(updatedAppointments);
+    setFilteredDoctors((prev) =>
+      prev.map((doctor) =>
+        doctor.id === reportId
+          ? { ...doctor, reviewData }
+          : doctor
+      )
+    );
+
+    localStorage.setItem(
+      'appointments',
+      JSON.stringify(updatedAppointments)
+    );
+  };
+
+  const selectedDoctor = doctors.find(
+    (doctor) => doctor.id === selectedReportId
+  );
 
   return (
     <main className="appointments-page">
@@ -96,7 +150,7 @@ function Appointments() {
         </div>
 
         <FindDoctorSearch
-          doctors={initialDoctors}
+          doctors={doctors}
           onSearch={handleSearch}
         />
 
@@ -108,7 +162,9 @@ function Appointments() {
               <DoctorCard
                 key={doctor.id}
                 doctor={doctor}
+                appointments={doctors}
                 onCancel={handleCancel}
+                onGiveReview={setSelectedReportId}
               />
             ))
           ) : (
@@ -117,6 +173,19 @@ function Appointments() {
         </div>
 
         <AppointmentForm onSubmit={handleBooking} />
+
+        <Popup
+          isOpen={selectedReportId !== null}
+          onClose={() => setSelectedReportId(null)}
+        >
+          {selectedDoctor && (
+            <GiveReviews
+              reportId={selectedDoctor.id}
+              onSubmit={handleGiveReview}
+              onClose={() => setSelectedReportId(null)}
+            />
+          )}
+        </Popup>
       </section>
     </main>
   );
