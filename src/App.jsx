@@ -1,5 +1,5 @@
 
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Notification from './components/Notification';
 import Appointments from './pages/Appointments';
@@ -11,7 +11,7 @@ import ProfileCard from './components/ProfileCard';
 import Footer from './components/Footer';
 function App() {
   return (
-    <BrowserRouter>
+    <>
       <Notification />
       <Navbar />
 
@@ -24,7 +24,7 @@ function App() {
         <Route path="/login" element={<Login />} />
       </Routes>
       <Footer />
-    </BrowserRouter>
+    </>
   );
 }
 
