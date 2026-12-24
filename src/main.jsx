@@ -7,7 +7,11 @@ import App from './App.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-<BrowserRouter basename="/stay-healthy">
+<BrowserRouter
+  basename={window.location.pathname.startsWith('/stay-healthy')
+    ? '/stay-healthy'
+    : '/'}
+>
   <App />
 </BrowserRouter>
   </StrictMode>,
